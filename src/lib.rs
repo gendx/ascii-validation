@@ -30,10 +30,11 @@ pub fn from_ascii_bytes_u64(bytes: &[u8]) -> Option<&str> {
         return None;
     }
 
-    if remainder.iter().any(|b| !b.is_ascii()) {
-        return None;
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
     }
-    Some(unsafe { str::from_utf8_unchecked(bytes) })
 }
 
 pub fn from_ascii_bytes_u64x2(bytes: &[u8]) -> Option<&str> {
@@ -51,10 +52,11 @@ pub fn from_ascii_bytes_u64x2(bytes: &[u8]) -> Option<&str> {
         return None;
     }
 
-    if remainder.iter().any(|b| !b.is_ascii()) {
-        return None;
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
     }
-    Some(unsafe { str::from_utf8_unchecked(bytes) })
 }
 
 pub fn from_ascii_bytes_u64x4(bytes: &[u8]) -> Option<&str> {
@@ -74,10 +76,11 @@ pub fn from_ascii_bytes_u64x4(bytes: &[u8]) -> Option<&str> {
         return None;
     }
 
-    if remainder.iter().any(|b| !b.is_ascii()) {
-        return None;
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
     }
-    Some(unsafe { str::from_utf8_unchecked(bytes) })
 }
 
 pub fn from_ascii_bytes_u64s(bytes: &[u8]) -> Option<&str> {
@@ -98,10 +101,11 @@ pub fn from_ascii_bytes_u64s(bytes: &[u8]) -> Option<&str> {
         return None;
     }
 
-    if remainder.iter().any(|b| !b.is_ascii()) {
-        return None;
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
     }
-    Some(unsafe { str::from_utf8_unchecked(bytes) })
 }
 
 pub fn from_ascii_bytes_simd(bytes: &[u8]) -> Option<&str> {
@@ -118,10 +122,11 @@ pub fn from_ascii_bytes_simd(bytes: &[u8]) -> Option<&str> {
         return None;
     }
 
-    if remainder.iter().any(|b| !b.is_ascii()) {
-        return None;
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
     }
-    Some(unsafe { str::from_utf8_unchecked(bytes) })
 }
 
 pub fn from_ascii_bytes_simd_rayon(bytes: &[u8]) -> Option<&str> {
@@ -146,10 +151,11 @@ pub fn from_ascii_bytes_simd_rayon(bytes: &[u8]) -> Option<&str> {
         return None;
     }
 
-    if remainder.iter().any(|b| !b.is_ascii()) {
-        return None;
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
     }
-    Some(unsafe { str::from_utf8_unchecked(bytes) })
 }
 
 pub fn from_ascii_bytes_simd_paralight(
@@ -179,8 +185,9 @@ pub fn from_ascii_bytes_simd_paralight(
         return None;
     }
 
-    if remainder.iter().any(|b| !b.is_ascii()) {
-        return None;
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
     }
-    Some(unsafe { str::from_utf8_unchecked(bytes) })
 }
