@@ -35,7 +35,7 @@ fn from_ascii_bytes_naive(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_naive(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_naive(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -45,7 +45,7 @@ fn from_ascii_bytes_branchless(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_branchless(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_branchless(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -55,7 +55,7 @@ fn from_ascii_bytes_u64(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_u64(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_u64(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -65,7 +65,7 @@ fn from_ascii_bytes_u64x2(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_u64x2(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_u64x2(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -75,7 +75,7 @@ fn from_ascii_bytes_u64x4(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_u64x4(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_u64x4(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -85,7 +85,7 @@ fn from_ascii_bytes_u64s(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_u64s(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_u64s(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -95,7 +95,7 @@ fn from_ascii_bytes_simd(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_simd(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_simd(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -105,7 +105,7 @@ fn from_ascii_bytes_simd_rayon(bencher: Bencher, power: u32) {
     let bytes_slice = bytes.as_slice();
     bencher
         .counter(BytesCount::u8(len))
-        .bench_local(|| ascii::from_ascii_bytes_simd_rayon(black_box(bytes_slice)))
+        .bench_local(|| ascii_validation::from_ascii_bytes_simd_rayon(black_box(bytes_slice)))
 }
 
 #[divan::bench(args = POWERS)]
@@ -123,6 +123,6 @@ fn from_ascii_bytes_simd_paralight(bencher: Bencher, power: u32) {
     let bytes = make_ascii_bytes(len);
     let bytes_slice = bytes.as_slice();
     bencher.counter(BytesCount::u8(len)).bench_local(|| {
-        ascii::from_ascii_bytes_simd_paralight(black_box(bytes_slice), &mut thread_pool)
+        ascii_validation::from_ascii_bytes_simd_paralight(black_box(bytes_slice), &mut thread_pool)
     })
 }

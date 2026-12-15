@@ -74,49 +74,49 @@ fn from_utf8(bencher: &mut Bencher, len: &usize) {
 fn from_ascii_bytes_naive(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_naive(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_naive(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_branchless(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_branchless(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_branchless(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_u64(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_u64(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_u64(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_u64x2(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_u64x2(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_u64x2(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_u64x4(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_u64x4(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_u64x4(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_u64s(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_u64s(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_u64s(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_simd(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_simd(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_simd(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_simd_rayon(bencher: &mut Bencher, len: &usize) {
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher.iter(|| ascii::from_ascii_bytes_simd_rayon(black_box(bytes_slice)))
+    bencher.iter(|| ascii_validation::from_ascii_bytes_simd_rayon(black_box(bytes_slice)))
 }
 
 fn from_ascii_bytes_simd_paralight(bencher: &mut Bencher, len: &usize) {
@@ -131,8 +131,9 @@ fn from_ascii_bytes_simd_paralight(bencher: &mut Bencher, len: &usize) {
 
     let bytes = make_ascii_bytes(*len);
     let bytes_slice = bytes.as_slice();
-    bencher
-        .iter(|| ascii::from_ascii_bytes_simd_paralight(black_box(bytes_slice), &mut thread_pool))
+    bencher.iter(|| {
+        ascii_validation::from_ascii_bytes_simd_paralight(black_box(bytes_slice), &mut thread_pool)
+    })
 }
 
 criterion_group!(benches, utf8);
