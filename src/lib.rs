@@ -85,10 +85,10 @@ pub fn from_ascii_bytes_u64s(bytes: &[u8]) -> Option<&str> {
     let (chunks, remainder) = bytes.as_chunks::<{ 8 * BLOCK_SIZE }>();
 
     let words = chunks.iter().fold([0; BLOCK_SIZE], |mut a, chunk| {
-        for i in 0..BLOCK_SIZE {
+        for (i, v) in a.iter_mut().enumerate() {
             let c = array_ref![chunk, 8 * i, 8];
             let w = u64::from_ne_bytes(*c);
-            a[i] |= w;
+            *v |= w;
         }
         a
     });
