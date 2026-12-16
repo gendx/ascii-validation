@@ -126,3 +126,96 @@ fn from_ascii_bytes_simd_paralight(bencher: Bencher, power: u32) {
         ascii_validation::from_ascii_bytes_simd_paralight(black_box(bytes_slice), &mut thread_pool)
     })
 }
+
+#[divan::bench(args = POWERS)]
+fn from_ascii_bytes_branch_u64(bencher: Bencher, power: u32) {
+    let len = 1 << power;
+    let bytes = make_ascii_bytes(len);
+    let bytes_slice = bytes.as_slice();
+    bencher
+        .counter(BytesCount::u8(len))
+        .bench_local(|| ascii_validation::from_ascii_bytes_branch_u64(black_box(bytes_slice)))
+}
+
+#[divan::bench(args = POWERS)]
+fn from_ascii_bytes_branch_u64s(bencher: Bencher, power: u32) {
+    let len = 1 << power;
+    let bytes = make_ascii_bytes(len);
+    let bytes_slice = bytes.as_slice();
+    bencher
+        .counter(BytesCount::u8(len))
+        .bench_local(|| ascii_validation::from_ascii_bytes_branch_u64s(black_box(bytes_slice)))
+}
+
+#[divan::bench(args = POWERS)]
+fn from_ascii_bytes_branch_u64s_rayon(bencher: Bencher, power: u32) {
+    let len = 1 << power;
+    let bytes = make_ascii_bytes(len);
+    let bytes_slice = bytes.as_slice();
+    bencher.counter(BytesCount::u8(len)).bench_local(|| {
+        ascii_validation::from_ascii_bytes_branch_u64s_rayon(black_box(bytes_slice))
+    })
+}
+
+#[divan::bench(args = POWERS)]
+fn from_ascii_bytes_branch_u64s_paralight(bencher: Bencher, power: u32) {
+    use paralight::prelude::*;
+
+    let mut thread_pool = ThreadPoolBuilder {
+        num_threads: ThreadCount::try_from(4).unwrap(),
+        range_strategy: RangeStrategy::Fixed,
+        cpu_pinning: CpuPinningPolicy::IfSupported,
+    }
+    .build();
+
+    let len = 1 << power;
+    let bytes = make_ascii_bytes(len);
+    let bytes_slice = bytes.as_slice();
+    bencher.counter(BytesCount::u8(len)).bench_local(|| {
+        ascii_validation::from_ascii_bytes_branch_u64s_paralight(
+            black_box(bytes_slice),
+            &mut thread_pool,
+        )
+    })
+}
+#[divan::bench(args = POWERS)]
+fn from_ascii_bytes_branch_chunks(bencher: Bencher, power: u32) {
+    let len = 1 << power;
+    let bytes = make_ascii_bytes(len);
+    let bytes_slice = bytes.as_slice();
+    bencher
+        .counter(BytesCount::u8(len))
+        .bench_local(|| ascii_validation::from_ascii_bytes_branch_chunks(black_box(bytes_slice)))
+}
+
+#[divan::bench(args = POWERS)]
+fn from_ascii_bytes_branch_chunks_rayon(bencher: Bencher, power: u32) {
+    let len = 1 << power;
+    let bytes = make_ascii_bytes(len);
+    let bytes_slice = bytes.as_slice();
+    bencher.counter(BytesCount::u8(len)).bench_local(|| {
+        ascii_validation::from_ascii_bytes_branch_chunks_rayon(black_box(bytes_slice))
+    })
+}
+
+#[divan::bench(args = POWERS)]
+fn from_ascii_bytes_branch_chunks_paralight(bencher: Bencher, power: u32) {
+    use paralight::prelude::*;
+
+    let mut thread_pool = ThreadPoolBuilder {
+        num_threads: ThreadCount::try_from(4).unwrap(),
+        range_strategy: RangeStrategy::Fixed,
+        cpu_pinning: CpuPinningPolicy::IfSupported,
+    }
+    .build();
+
+    let len = 1 << power;
+    let bytes = make_ascii_bytes(len);
+    let bytes_slice = bytes.as_slice();
+    bencher.counter(BytesCount::u8(len)).bench_local(|| {
+        ascii_validation::from_ascii_bytes_branch_chunks_paralight(
+            black_box(bytes_slice),
+            &mut thread_pool,
+        )
+    })
+}

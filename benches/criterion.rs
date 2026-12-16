@@ -61,6 +61,41 @@ fn utf8(c: &mut Criterion) {
             &len,
             from_ascii_bytes_simd_paralight,
         );
+        group.bench_with_input(
+            BenchmarkId::new("from_ascii_bytes_branch_u64", power),
+            &len,
+            from_ascii_bytes_branch_u64,
+        );
+        group.bench_with_input(
+            BenchmarkId::new("from_ascii_bytes_branch_u64s", power),
+            &len,
+            from_ascii_bytes_branch_u64s,
+        );
+        group.bench_with_input(
+            BenchmarkId::new("from_ascii_bytes_branch_u64s_rayon", power),
+            &len,
+            from_ascii_bytes_branch_u64s_rayon,
+        );
+        group.bench_with_input(
+            BenchmarkId::new("from_ascii_bytes_branch_u64s_paralight", power),
+            &len,
+            from_ascii_bytes_branch_u64s_paralight,
+        );
+        group.bench_with_input(
+            BenchmarkId::new("from_ascii_bytes_branch_chunks", power),
+            &len,
+            from_ascii_bytes_branch_chunks,
+        );
+        group.bench_with_input(
+            BenchmarkId::new("from_ascii_bytes_branch_chunks_rayon", power),
+            &len,
+            from_ascii_bytes_branch_chunks_rayon,
+        );
+        group.bench_with_input(
+            BenchmarkId::new("from_ascii_bytes_branch_chunks_paralight", power),
+            &len,
+            from_ascii_bytes_branch_chunks_paralight,
+        );
     }
     group.finish();
 }
@@ -133,6 +168,76 @@ fn from_ascii_bytes_simd_paralight(bencher: &mut Bencher, len: &usize) {
     let bytes_slice = bytes.as_slice();
     bencher.iter(|| {
         ascii_validation::from_ascii_bytes_simd_paralight(black_box(bytes_slice), &mut thread_pool)
+    })
+}
+
+fn from_ascii_bytes_branch_u64(bencher: &mut Bencher, len: &usize) {
+    let bytes = make_ascii_bytes(*len);
+    let bytes_slice = bytes.as_slice();
+    bencher.iter(|| ascii_validation::from_ascii_bytes_branch_u64(black_box(bytes_slice)))
+}
+
+fn from_ascii_bytes_branch_u64s(bencher: &mut Bencher, len: &usize) {
+    let bytes = make_ascii_bytes(*len);
+    let bytes_slice = bytes.as_slice();
+    bencher.iter(|| ascii_validation::from_ascii_bytes_branch_u64s(black_box(bytes_slice)))
+}
+
+fn from_ascii_bytes_branch_u64s_rayon(bencher: &mut Bencher, len: &usize) {
+    let bytes = make_ascii_bytes(*len);
+    let bytes_slice = bytes.as_slice();
+    bencher.iter(|| ascii_validation::from_ascii_bytes_branch_u64s_rayon(black_box(bytes_slice)))
+}
+
+fn from_ascii_bytes_branch_u64s_paralight(bencher: &mut Bencher, len: &usize) {
+    use paralight::prelude::*;
+
+    let mut thread_pool = ThreadPoolBuilder {
+        num_threads: ThreadCount::try_from(4).unwrap(),
+        range_strategy: RangeStrategy::Fixed,
+        cpu_pinning: CpuPinningPolicy::IfSupported,
+    }
+    .build();
+
+    let bytes = make_ascii_bytes(*len);
+    let bytes_slice = bytes.as_slice();
+    bencher.iter(|| {
+        ascii_validation::from_ascii_bytes_branch_u64s_paralight(
+            black_box(bytes_slice),
+            &mut thread_pool,
+        )
+    })
+}
+
+fn from_ascii_bytes_branch_chunks(bencher: &mut Bencher, len: &usize) {
+    let bytes = make_ascii_bytes(*len);
+    let bytes_slice = bytes.as_slice();
+    bencher.iter(|| ascii_validation::from_ascii_bytes_branch_chunks(black_box(bytes_slice)))
+}
+
+fn from_ascii_bytes_branch_chunks_rayon(bencher: &mut Bencher, len: &usize) {
+    let bytes = make_ascii_bytes(*len);
+    let bytes_slice = bytes.as_slice();
+    bencher.iter(|| ascii_validation::from_ascii_bytes_branch_chunks_rayon(black_box(bytes_slice)))
+}
+
+fn from_ascii_bytes_branch_chunks_paralight(bencher: &mut Bencher, len: &usize) {
+    use paralight::prelude::*;
+
+    let mut thread_pool = ThreadPoolBuilder {
+        num_threads: ThreadCount::try_from(4).unwrap(),
+        range_strategy: RangeStrategy::Fixed,
+        cpu_pinning: CpuPinningPolicy::IfSupported,
+    }
+    .build();
+
+    let bytes = make_ascii_bytes(*len);
+    let bytes_slice = bytes.as_slice();
+    bencher.iter(|| {
+        ascii_validation::from_ascii_bytes_branch_chunks_paralight(
+            black_box(bytes_slice),
+            &mut thread_pool,
+        )
     })
 }
 

@@ -191,3 +191,159 @@ pub fn from_ascii_bytes_simd_paralight(
         None
     }
 }
+
+pub fn from_ascii_bytes_branch_u64(bytes: &[u8]) -> Option<&str> {
+    let (chunks, remainder) = bytes.as_chunks::<8>();
+
+    if chunks.iter().any(|chunk| {
+        let word = u64::from_ne_bytes(*chunk);
+        word & 0x80808080_80808080 != 0
+    }) {
+        return None;
+    }
+
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
+    }
+}
+
+pub fn from_ascii_bytes_branch_u64s(bytes: &[u8]) -> Option<&str> {
+    const BLOCK_SIZE: usize = 32;
+    let (chunks, remainder) = bytes.as_chunks::<{ 8 * BLOCK_SIZE }>();
+
+    if chunks.iter().any(|chunk| {
+        let mut word = 0;
+        for i in 0..BLOCK_SIZE {
+            let c = array_ref![chunk, 8 * i, 8];
+            word |= u64::from_ne_bytes(*c);
+        }
+        word & 0x80808080_80808080 != 0
+    }) {
+        return None;
+    }
+
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
+    }
+}
+
+pub fn from_ascii_bytes_branch_u64s_rayon(bytes: &[u8]) -> Option<&str> {
+    use rayon::prelude::*;
+
+    const BLOCK_SIZE: usize = 32;
+    let (chunks, remainder) = bytes.as_chunks::<{ 8 * BLOCK_SIZE }>();
+
+    if chunks.par_iter().any(|chunk| {
+        let mut word = 0;
+        for i in 0..BLOCK_SIZE {
+            let c = array_ref![chunk, 8 * i, 8];
+            word |= u64::from_ne_bytes(*c);
+        }
+        word & 0x80808080_80808080 != 0
+    }) {
+        return None;
+    }
+
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
+    }
+}
+
+pub fn from_ascii_bytes_branch_u64s_paralight(
+    bytes: &[u8],
+    thread_pool: impl paralight::prelude::GenericThreadPool,
+) -> Option<&str> {
+    use paralight::prelude::*;
+
+    const BLOCK_SIZE: usize = 32;
+    let (chunks, remainder) = bytes.as_chunks::<{ 8 * BLOCK_SIZE }>();
+
+    if chunks
+        .par_iter()
+        .with_thread_pool(thread_pool)
+        .any(|chunk| {
+            let mut word = 0;
+            for i in 0..BLOCK_SIZE {
+                let c = array_ref![chunk, 8 * i, 8];
+                word |= u64::from_ne_bytes(*c);
+            }
+            word & 0x80808080_80808080 != 0
+        })
+    {
+        return None;
+    }
+
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
+    }
+}
+
+pub fn from_ascii_bytes_branch_chunks(bytes: &[u8]) -> Option<&str> {
+    const BLOCK_SIZE: usize = 256;
+    let (chunks, remainder) = bytes.as_chunks::<BLOCK_SIZE>();
+
+    if chunks
+        .iter()
+        .any(|chunk| chunk.iter().fold(0, |a, b| a | b) & 0x80 != 0)
+    {
+        return None;
+    }
+
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
+    }
+}
+
+pub fn from_ascii_bytes_branch_chunks_rayon(bytes: &[u8]) -> Option<&str> {
+    use rayon::prelude::*;
+
+    const BLOCK_SIZE: usize = 256;
+    let (chunks, remainder) = bytes.as_chunks::<BLOCK_SIZE>();
+
+    if chunks
+        .par_iter()
+        .any(|chunk| chunk.iter().fold(0, |a, b| a | b) & 0x80 != 0)
+    {
+        return None;
+    }
+
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
+    }
+}
+
+pub fn from_ascii_bytes_branch_chunks_paralight(
+    bytes: &[u8],
+    thread_pool: impl paralight::prelude::GenericThreadPool,
+) -> Option<&str> {
+    use paralight::prelude::*;
+
+    const BLOCK_SIZE: usize = 256;
+    let (chunks, remainder) = bytes.as_chunks::<BLOCK_SIZE>();
+
+    if chunks
+        .par_iter()
+        .with_thread_pool(thread_pool)
+        .any(|chunk| chunk.iter().fold(0, |a, b| a | b) & 0x80 != 0)
+    {
+        return None;
+    }
+
+    if remainder.iter().fold(0, |a, b| a | b) & 0x80 == 0 {
+        Some(unsafe { str::from_utf8_unchecked(bytes) })
+    } else {
+        None
+    }
+}
